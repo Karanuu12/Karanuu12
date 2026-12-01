@@ -5,7 +5,8 @@
 <img src="./wordmark.svg" width="490" alt="KARANUU — 3D ASCII wordmark" />
 
 <p><b>Aspiring Data Scientist · Python · Machine Learning · Computer Vision</b></p>
-<p><i>Looking for a Data Science / ML internship</i></p>
+<p><i>⚡ Focused on solving real-world problems through technology
+</i></p>
 
 <br>
 
@@ -29,7 +30,7 @@
 <h3><code>Karanuu12@github ~ $ ./links.sh</code></h3>
 
 <!-- replace YOUR_HANDLE values, delete any you don't use -->
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://linkedin.com/in/YOUR_HANDLE)
-[![Kaggle](https://img.shields.io/badge/Kaggle-Profile-20BEFF?style=for-the-badge&logo=kaggle&logoColor=white)](https://kaggle.com/YOUR_HANDLE)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/karanmusale/)
+[![Kaggle](https://img.shields.io/badge/Kaggle-Profile-20BEFF?style=for-the-badge&logo=kaggle&logoColor=white)]
 
 </div>
