@@ -1,0 +1,32 @@
+name: Update profile art
+
+on:
+  schedule:
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    env:
+      GH_PROFILE_USER: Karanuu12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r scripts/requirements.txt
+      - name: Fetch contributions
+        run: python scripts/fetch_contributions.py
+      - name: Render heatmap
+        run: python scripts/generate_streak_svg.py Karanuu12 contrib-heatmap.svg
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add contrib-heatmap.svg data/contributions.json
+          git diff --staged --quiet || git commit -m "chore: refresh contribution graph"
+          git push
