@@ -9,33 +9,61 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 USER = sys.argv[1] if len(sys.argv) > 1 else os.environ.get("GH_PROFILE_USER", "YOUR_USERNAME")
 OUT  = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, "..", "contrib-heatmap.svg")
 
+
 def get_data(user):
-    url = f"https://github-contributions-api.jogruber.de/v4/{user}?y=last"
-    try:
-        with urllib.request.urlopen(url, timeout=25) as r:
-            return json.loads(r.read().decode())
-    except Exception as e:
-        # fallback to local data if the API is unreachable
-        for fallback in [
-            os.path.join(HERE, "contrib.json"),
-            os.path.join(HERE, "..", "data", "contributions.json"),
-        ]:
-            if os.path.exists(fallback):
-                print(f"API failed ({e}); using local {fallback}")
-                raw = json.load(open(fallback, encoding="utf-8"))
-                if "contributions" in raw:
-                    return raw
-                elif "days" in raw:
-                    # adapt data/contributions.json format
-                    total = raw.get("total_contributions", 0)
-                    days = raw.get("days", [])
-                    contribs = []
-                    for d in days:
-                        cnt = d.get("count", 0)
-                        lvl = 0 if cnt == 0 else (1 if cnt <= 3 else (2 if cnt <= 6 else (3 if cnt <= 12 else 4)))
-                        contribs.append({"date": d["date"], "count": cnt, "level": lvl})
-                    return {"contributions": contribs, "total": {"lastYear": total}}
-        raise
+    local_path = os.path.join(
+        HERE, "..", "data", "contributions.json"
+    )
+
+    if not os.path.isfile(local_path):
+        raise FileNotFoundError(
+            f"Contribution data not found: {local_path}"
+        )
+
+    with open(local_path, encoding="utf-8") as f:
+        raw = json.load(f)
+
+    if raw.get("username", "").lower() != user.lower():
+        raise ValueError("Contribution username mismatch")
+
+    days = raw.get("days", [])
+
+    if not days:
+        raise ValueError("Contribution data is empty")
+
+    contribs = []
+
+    for day in sorted(days, key=lambda d: d["date"]):
+        count = day["count"]
+
+        if not isinstance(count, int) or count < 0:
+            raise ValueError("Invalid contribution count")
+
+        level = (
+            0 if count == 0 else
+            1 if count <= 3 else
+            2 if count <= 6 else
+            3 if count <= 12 else
+            4
+        )
+
+        contribs.append({
+            "date": day["date"],
+            "count": count,
+            "level": level
+        })
+
+    total = sum(day["count"] for day in contribs)
+
+    print(f"Using fresh local contribution data")
+    print(f"Total contributions: {total}")
+    print(f"Latest date: {contribs[-1]['date']}")
+
+    return {
+        "contributions": contribs,
+        "total": {"lastYear": total}
+    }
+
 
 data = get_data(USER)
 contribs = data["contributions"]
