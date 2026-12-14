@@ -41,8 +41,11 @@ jobs:
       - name: Render heatmap
         run: python scripts/generate_streak_svg.py Karanuu12 contrib-heatmap.svg
 
+     
       - name: Commit changes
         run: |
+          set -e
+
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
@@ -54,5 +57,20 @@ jobs:
           fi
 
           git commit -m "chore: refresh contribution graph"
-          git pull --rebase origin main
-          git push origin main
+
+          for attempt in 1 2 3 4 5; do
+            echo "Push attempt $attempt of 5"
+
+            git fetch origin main
+            git rebase origin/main
+
+            if git push origin HEAD:main; then
+              echo "Successfully pushed changes"
+              exit 0
+            fi
+
+            sleep 5
+          done
+
+          echo "ERROR: Push failed after 5 attempts"
+          exit 1
